@@ -472,7 +472,8 @@ requestAnimationFrame(loop);
 
 let store={};try{store=JSON.parse(localStorage.getItem('coach-f1')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('coach-f1',JSON.stringify(store))}catch(e){}};
-let week=store.week||1,dayI=store.day||0,exI=0;
+const curWeek=()=>Math.max(1,Math.min(8,Math.floor((new Date()-new Date(2026,10,23))/(7*864e5))+1));
+let week=curWeek(),dayI=store.day||0,exI=0;
 const DL=[4,8];
 const nSets=e=>{const n=parseInt(e.s);return DL.includes(week)?Math.ceil(n/2):n};
 const restSec=r=>{const m=r.match(/(\d+)'/),s=r.match(/(\d+)"/);return (m?+m[1]*60:0)+(s?+s[1]:0)};
@@ -542,7 +543,7 @@ function renderHome(){
  $('hero').innerHTML=`<div><div class="k">${isToday?'Oggi si allena':'Prossimo allenamento'}</div><div class="t">Giorno ${DAYS[nxt].k} · ${DAYS[nxt].name}</div><div class="s">${DAYS[nxt].focus} · ${DAYS[nxt].ex.length} esercizi · 60'</div></div><button id="go">Inizia ›</button>`;
  if(!$('askc')){$('hero').insertAdjacentHTML('afterend','<button class="btn" id="askc" style="width:100%;margin-top:8px;border-color:var(--acc);color:var(--acc)">✦ Adatta la seduta con il coach</button>');$('askc').onclick=()=>setView('coach')}
  $('go').onclick=()=>{dayI=nxt;store.day=dayI;save();renderHome();openEx(0)};
- $('weeks').innerHTML=WDATES.map((d,i)=>`<button class="wk${week===i+1?' on':''}${DL.includes(i+1)?' dl':''}" data-w="${i+1}">S${i+1}<small>${DL.includes(i+1)?'scarico':d}</small></button>`).join('');
+ $('weeks').innerHTML=WDATES.map((d,i)=>`<button class="wk${week===i+1?' on':''}${DL.includes(i+1)?' dl':''}" data-w="${i+1}">S${i+1}<small>${i+1===curWeek()?'oggi':DL.includes(i+1)?'scarico':d}</small></button>`).join('');
  $('days').innerHTML=DAYS.map((d,i)=>`<button class="day${d.bonus?' bonus':''}${i===dayI?' on':''}" data-d="${i}"><b>${d.bonus?'★':d.k}</b><span>${d.bonus?'Bonus':d.name}</span></button>`).join('');
  $('dlb').innerHTML=(DL.includes(week)?`<div class="banner">Settimana di scarico: metà delle serie, stessi carichi.${week===8?' Venerdì fai il test di 5 ripetizioni su panca e squat.':''}</div>`:'')+(DAYS[dayI].bonus?`<div class="banner" style="background:#1a2400;border-color:var(--acc);color:#e8ffb0">Scheda bonus, solo se hai energie: sabato o domenica, mai il giorno prima di A o B né dopo il calcetto. Tieni 2 ripetizioni in canna. ${DL.includes(week)?'<b>Questa settimana è di scarico: saltala.</b>':''}</div>`:'')+`<div class="sub" style="margin-top:6px">${DAYS[dayI].focus}</div>`;
  const D=DAYS[dayI];
